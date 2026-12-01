@@ -20,7 +20,8 @@
   const s=data.subjects.find(x=>x.id===subject.value);
   if(!s){result.innerHTML='<div class="empty"><h2>'+(exam.value?'अब अपना विषय / पेपर चुनें':'पहले अपनी परीक्षा चुनें')+'</h2><p>शुल्क, validity और plan का पूरा विवरण यहीं दिखेगा।</p></div>';return;}
   if(s.post_id==='cgpsc'){renderCGPSC(s);return;}
-  const plans=data.plans.filter(p=>p.subject_id===s.id), post=data.posts.find(p=>p.id===s.post_id);
+  const plans=data.plans.filter(p=>p.subject_id===s.id&&String(p.status||'active').toLowerCase()==='active'&&(!p.valid_until||!Number.isFinite(Date.parse(p.valid_until))||Date.parse(p.valid_until)>Date.now())), post=data.posts.find(p=>p.id===s.post_id);
+  if(!plans.length){result.innerHTML='<div class="course-intro"><span class="eyebrow">'+esc(post.title)+'</span><h2>'+esc(s.title)+'</h2><p>इस विषय के paid plans की validity समाप्त हो चुकी है।</p></div><div class="notice info"><strong>नया paid admission और paid access बंद है।</strong> पुराने expired course को दोबारा खरीदने की आवश्यकता नहीं है।</div>';return;}
   let note='';
   if(s.post_id==='ctet')note='<div class="notice info"><strong>आज के admission की validity: payment verification से 60 दिन।</strong> यह अवधि हर नए admission के भुगतान की पुष्टि से शुरू होगी। समय-सारणी की तारीखें अभ्यास का क्रम बताती हैं।</div>';
   if(plans.some(p=>/mega(?:15|20)/i.test(String(p.plan_id)))&&plans.some(p=>!/mega(?:15|20)/i.test(String(p.plan_id))))note='<div class="notice info"><strong>Full Course में Mega Tests पहले से शामिल हैं।</strong> उसी विषय का Full Course लिया है तो Mega-only pack दोबारा खरीदना जरूरी नहीं।</div>';
